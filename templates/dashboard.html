@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>StudyPro AI | Premium Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --midnight: #050507;
+            --gold: linear-gradient(135deg, #d4af37 0%, #f9e2af 100%);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1a1a2e, var(--midnight));
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+        }
+
+        input, select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            outline: none;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; margin-top: 40px; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate { animation: slideUp 0.8s ease-out forwards; }
+        
+        .task-item {
+            background: rgba(255,255,255,0.02);
+            border-left: 4px solid #d4af37;
+            margin-bottom: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="animate" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin:0; font-size: 2.5rem;">StudyPro AI</h1>
+            <p style="opacity: 0.5;">Elite Academic Planning Workspace</p>
+        </div>
+        <div class="glass-card" style="padding: 10px 20px; border-radius: 50px;">Status: <span style="color:#d4af37;">System Active</span></div>
+    </header>
+
+    <div class="grid">
+        <div class="animate" style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="glass-card">
+                <h3 style="margin-top:0;">AI Study Architect</h3>
+                <p style="font-size: 0.8rem; opacity: 0.6;">Enter your subject to generate a high-level learning roadmap.</p>
+                <input type="text" id="subjectInput" placeholder="e.g. Data Structures" style="width: 100%; box-sizing: border-box; margin-bottom: 15px;">
+                <button onclick="generateRoadmap()" class="btn-gold" style="width: 100%;">Generate Roadmap</button>
+                <div id="roadmapOutput" style="margin-top: 20px;"></div>
+            </div>
+
+            <div class="glass-card" style="text-align: center;">
+                <h3 style="margin-top:0;">Focus Session</h3>
+                <div style="font-size: 3rem; font-weight: 800; color: #d4af37; margin: 20px 0;">25:00</div>
+                <button class="btn-gold">Begin Session</button>
+            </div>
+        </div>
+
+        <div class="glass-card animate" style="animation-delay: 0.2s;">
+            <h3 style="margin-top:0;">Task Engine</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+                <input type="text" id="taskInput" placeholder="Define next task..." style="flex: 2;">
+                <select id="priorityInput">
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                </select>
+                <button onclick="addTask()" class="btn-gold">Add Task</button>
+            </div>
+            <div id="taskList">
+                {% for task in tasks %}
+                <div class="task-item">
+                    <span>{{ task.content }}</span>
+                    <small style="color: #d4af37;">{{ task.priority }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function addTask() {
+            const content = document.getElementById('taskInput').value;
+            const priority = document.getElementById('priorityInput').value;
+            if(!content) return;
+
+            const response = await fetch('/add_task', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({content, priority})
+            });
+            const task = await response.json();
+            
+            const div = document.createElement('div');
+            div.className = 'task-item animate';
+            div.innerHTML = `<span>${task.content}</span> <small style="color: #d4af37">${task.priority}</small>`;
+            document.getElementById('taskList').prepend(div);
+            document.getElementById('taskInput').value = '';
+        }
+
+        async function generateRoadmap() {
+            const subject = document.getElementById('subjectInput').value;
+            const out = document.getElementById('roadmapOutput');
+            out.innerHTML = "<p style='color: #d4af37;'>Synthesizing roadmap...</p>";
+            
+            const response = await fetch('/generate_roadmap', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({subject})
+            });
+            const data = await response.json();
+            out.innerHTML = data.roadmap.map(step => `
+                <div class="animate" style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem;">
+                    ◈ ${step}
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

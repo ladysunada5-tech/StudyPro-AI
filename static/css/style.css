@@ -1,0 +1,87 @@
+:root {
+    --midnight: #0a0a0c;
+    --gold: linear-gradient(135deg, #d4af37 0%, #f9e2af 100%);
+    --gold-glow: 0 0 15px rgba(212, 175, 55, 0.4);
+    --glass: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+body {
+    background: radial-gradient(circle at top right, #1a1a2e, var(--midnight));
+    color: #e0e0e0;
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Card */
+.glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--gold-glow);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+    animation: fadeIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Gold Accents & Buttons */
+.btn-gold {
+    background: var(--gold);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #000;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-gold:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+}
+
+/* Pomodoro Timer SVG */
+.timer-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+}
+
+.progress-ring__circle {
+    transition: stroke-dashoffset 0.35s;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    stroke: #d4af37;
+}
+
+/* Inputs */
+input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    padding: 12px;
+    border-radius: 10px;
+    color: white;
+    outline: none;
+}
+
+input:focus {
+    border-color: #d4af37;
+}
